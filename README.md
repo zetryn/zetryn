@@ -64,7 +64,7 @@ print(tokenizer.decode(outputs[0], skip_special_tokens=True))
 ## Repository Structure
 
 ```
-zetryn-ai/
+zetryn/
 ├── easfus-x-7b/
 │   ├── dataset/
 │   │   └── scripts/          # data pipeline: generate, merge, clean
