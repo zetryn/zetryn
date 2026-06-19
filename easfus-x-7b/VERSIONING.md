@@ -8,7 +8,7 @@ HuggingFace  : zetryn/{model}-x-{MAJOR}.0-{size}b
 GitHub branch: stable/{model}-x-{MAJOR}.0
                dev/{model}-x-{MAJOR}.{MINOR}-alpha
                dev/{model}-x-{MAJOR}.{MINOR}-beta
-Git tag      : v{MAJOR}.{MINOR}
+Git tag      : v{MAJOR}.0
 ```
 
 ### Examples
@@ -24,35 +24,48 @@ zetryn/hardes-x-1.0-32b     ← HuggingFace stable
 
 ## Version Numbering
 
-| Component | When to increment | Example |
-|-----------|-------------------|---------|
-| **MAJOR** | New base model, architecture change, paradigm shift | 1.0 → 2.0 |
-| **MINOR** | More data, better fine-tune, minor capability add | tracked via git tag only |
+**Stable versions selalu berakhir dengan `.0`** — tidak ada stable 1.1, 1.2, dst.
+Minor version hanya dipakai di branch `dev/` sebagai working version menuju stable berikutnya.
 
-Only **MAJOR** versions get a new HuggingFace repo name.
-MINOR versions are tracked as git tags (`v1.1`, `v1.2`) within the same branch.
+| Stable | Dev Working Branch | Keterangan |
+|--------|-------------------|------------|
+| `stable/easfus-x-1.0` | `dev/easfus-x-0.1-alpha/beta` | Rilis pertama |
+| `stable/easfus-x-2.0` | `dev/easfus-x-1.1-alpha/beta` | Major update |
+| `stable/easfus-x-3.0` | `dev/easfus-x-2.1-alpha/beta` | Major update |
+
+**Pola:** untuk mencapai stable `N.0`, branch dev menggunakan `(N-1).1`
 
 ---
 
 ## Release Lifecycle
 
 ```
-[dev branch: alpha]
+dev/{model}-x-0.1-alpha     ← development pertama
       ↓  internal testing
-[dev branch: beta]
-      ↓  extended QA, eval benchmark
-[stable branch + HuggingFace push]   ← zetryn/easfus-x-{N}.0-7b
-      ↓  (when next MAJOR is ready)
-[deprecated on HuggingFace]          ← WARNING banner + deprecated tag
-      ↓  90 days grace period
-[deleted from HuggingFace]           ← all history preserved on GitHub
+dev/{model}-x-0.1-beta      ← QA & eval benchmark
+      ↓  lulus QA
+merge ke main
+      ↓
+stable/{model}-x-1.0        ← push ke HuggingFace zetryn/{model}-x-1.0-{size}b
+      ↓  (saat dev berikutnya siap)
+dev/{model}-x-1.1-alpha     ← menuju stable 2.0
+      ↓
+dev/{model}-x-1.1-beta
+      ↓
+merge ke main
+      ↓
+stable/{model}-x-2.0        ← HuggingFace zetryn/{model}-x-2.0-{size}b
+      ↓  90 hari setelah stable 2.0 rilis
+deprecated zetryn/{model}-x-1.0-{size}b
+      ↓  90 hari grace period
+deleted dari HuggingFace    ← history tetap ada di GitHub branch stable/
 ```
 
 ---
 
 ## HuggingFace Deprecation Process
 
-When a model enters deprecation, the model card is updated with:
+Ketika model masuk deprecation, model card diupdate dengan:
 
 ```yaml
 # model card YAML frontmatter
@@ -67,42 +80,51 @@ tags:
 ```
 
 Steps:
-1. Push new stable version to HuggingFace
-2. Add `deprecated` tag + warning banner to old model card
-3. Announce on model card changelog
-4. After 90 days → delete old repo
+1. Push stable baru ke HuggingFace
+2. Tambah `deprecated` tag + warning banner ke model card lama
+3. Announce di model card changelog
+4. 90 hari kemudian → delete repo lama dari HuggingFace
 
 ---
 
 ## GitHub Branch Structure
 
 ```
-zetryn/easfus-x (repo)
+zetryn/ (monorepo)
+├── main                          ← kode terbaru, base semua branch
 ├── stable/
-│   ├── easfus-x-1.0          ← frozen, production
-│   └── easfus-x-2.0          ← frozen, production
+│   ├── easfus-x-1.0              ← frozen, production
+│   ├── easfus-x-2.0              ← frozen, production
+│   ├── easfus-lx-1.0             ← frozen, production
+│   └── ...
 └── dev/
-    ├── easfus-x-2.1-alpha    ← active development
-    └── easfus-x-2.1-beta     ← QA testing
+    ├── easfus-x-0.1-alpha        ← active (menuju stable 1.0)
+    ├── easfus-x-0.1-beta         ← QA (menuju stable 1.0)
+    ├── easfus-lx-0.1-alpha       ← planned
+    └── ...
 ```
 
-Git tags mark exact training checkpoints:
+Dev branch **tidak dihapus** setelah merge — disimpan sebagai history permanen.
+
+---
+
+## Contoh Full Roadmap easfus-x
+
 ```
-v1.0   → first stable release
-v1.1   → improved dataset (not pushed to HF as separate repo)
-v1.2   → better eval score
-v2.0   → major release → new HF repo zetryn/easfus-x-2.0-7b
+dev/easfus-x-0.1-alpha  →  dev/easfus-x-0.1-beta  →  main  →  stable/easfus-x-1.0
+dev/easfus-x-1.1-alpha  →  dev/easfus-x-1.1-beta  →  main  →  stable/easfus-x-2.0
+dev/easfus-x-2.1-alpha  →  dev/easfus-x-2.1-beta  →  main  →  stable/easfus-x-3.0
 ```
 
 ---
 
 ## Model Family Roadmap
 
-| Model | Size | Status |
-|-------|------|--------|
-| `easfus-x-1.0-7b` | 7B | In development |
-| `easfus-lx-1.0-7b` | 7B | Planned |
-| `medifus-x-1.0-14b` | 14B | Planned |
-| `medifus-lx-1.0-14b` | 14B | Planned |
-| `hardes-x-1.0-32b` | 32B | Planned |
-| `hardes-lx-1.0-32b` | 32B | Planned |
+| Model | Size | Branch Aktif | Status |
+|-------|------|-------------|--------|
+| `easfus-x-1.0-7b` | 7B | `dev/easfus-x-0.1-alpha` | 🔄 Training |
+| `easfus-lx-1.0-7b` | 7B | — | 📋 Planned |
+| `medifus-x-1.0-14b` | 14B | — | 📋 Planned |
+| `medifus-lx-1.0-14b` | 14B | — | 📋 Planned |
+| `hardes-x-1.0-32b` | 32B | — | 📋 Planned |
+| `hardes-lx-1.0-32b` | 32B | — | 📋 Planned |
