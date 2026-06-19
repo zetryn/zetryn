@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# Conda / venv
+.venv/
+env/
+
+# Dataset files (besar, tidak perlu di git — ada di HuggingFace)
+**/*.jsonl
+**/dataset/raw/
+
+# Model outputs
+outputs/
+*.bin
+*.safetensors
+*.gguf
+
+# Secrets
+.env
+*.token
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
